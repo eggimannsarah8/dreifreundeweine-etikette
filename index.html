@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>III Etikette gestalten</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="III Etikette">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Ein Screen, eine Aufgabe. Die Flasche ist die Bühne, unten immer dieselbe Leiste. */
+  --white:#FFFFFF;
+  --ink:#210E0D;
+  --coral:#FF7276;
+  --card:#F4F2EF;
+  --line:#CFCAC4;
+  --grey:#8A8480;
+  --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#E6E3DF;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.mono{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.iii{display:inline-flex;gap:.22em;height:1em;align-items:stretch}
+.iii i{display:block;width:.24em;background:currentColor}
+
+.phone{position:relative;width:100%;height:100%;background:var(--white);overflow:clip}
+@media (min-width:520px){.phone{width:390px;height:min(100%,844px);border-radius:38px;box-shadow:0 30px 80px rgba(33,14,13,.18),0 0 0 10px #1b1414}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--white);animation:in .45s var(--ease)}
+.screen.back-anim{animation:inBack .45s var(--ease)}
+@keyframes in{from{transform:translateX(30px);opacity:0}}
+@keyframes inBack{from{transform:translateX(-30px);opacity:0}}
+.top{display:flex;align-items:center;justify-content:space-between;height:52px;padding:calc(env(safe-area-inset-top)) 22px 0;border-bottom:1px solid var(--ink);flex:none;margin-top:8px}
+.top .iii{font-size:16px}
+.top .back{padding:8px 0}
+.tabs{display:flex;gap:26px;padding:0 22px;flex:none}
+.tabs button{padding:13px 0 11px;border-bottom:2px solid transparent;color:var(--line)}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.body{flex:1;min-height:0;position:relative;overflow:hidden}
+.pad{padding:24px 22px}
+.foot{flex:none;border-top:1px solid var(--line);padding:12px 22px calc(env(safe-area-inset-bottom) + 22px);display:grid;gap:10px;background:var(--white)}
+.btn{height:54px;width:100%;background:var(--ink);color:var(--white);font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase;transition:transform .15s var(--ease),opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.25;pointer-events:none}
+h1{font-weight:500;font-size:44px;line-height:.98;letter-spacing:-.04em}
+h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
+.lead{font-size:15px;line-height:1.45;color:#4d4442;max-width:32ch}
+.proto{position:absolute;left:0;right:0;bottom:4px;text-align:center;color:#b9b2ac;font-size:8px;pointer-events:none;z-index:50}
+
+/* 01 */
+.onb{display:flex;flex-direction:column;height:100%;padding:26px 22px 20px}
+.onb .mark{flex:1;display:grid;place-items:center}
+.onb .mark .bars{display:flex;gap:22px;height:170px;align-items:flex-end}
+.onb .mark .bars i{width:36px;height:100%;background:var(--ink);transform-origin:bottom;animation:grow .7s var(--spring) both}
+.onb .mark .bars i:nth-child(2){animation-delay:.14s}.onb .mark .bars i:nth-child(3){animation-delay:.28s}
+@keyframes grow{from{transform:scaleY(0)}}
+/* Anstossen: die äusseren Striche kippen wie Gläser zur Mitte, klirren, federn zurück */
+.onb .mark{position:relative}
+.onb .mark .bars i:nth-child(1){animation:grow .7s var(--spring) both,clinkL 3.8s cubic-bezier(.5,0,.3,1) 1.1s infinite}
+.onb .mark .bars i:nth-child(3){animation:grow .7s var(--spring) .28s both,clinkR 3.8s cubic-bezier(.5,0,.3,1) 1.1s infinite}
+.onb .mark .bars i:nth-child(2){animation:grow .7s var(--spring) .14s both,clinkM 3.8s ease-out 1.1s infinite}
+@keyframes clinkL{0%,100%{rotate:0deg}12%{rotate:7.6deg}15%{rotate:6.4deg}18%{rotate:7.4deg}32%{rotate:0deg}}
+@keyframes clinkR{0%,100%{rotate:0deg}12%{rotate:-7.6deg}15%{rotate:-6.4deg}18%{rotate:-7.4deg}32%{rotate:0deg}}
+@keyframes clinkM{0%,11%,100%{translate:0 0}15%{translate:0 -6px}30%{translate:0 0}}
+.spark{position:absolute;left:50%;top:calc(50% - 128px);width:80px;height:40px;margin-left:-40px;pointer-events:none}
+.spark b{position:absolute;bottom:0;left:50%;width:3px;height:22px;background:var(--coral);transform-origin:bottom;opacity:0;animation:spark 3.8s ease-out 1.1s infinite}
+.spark b:nth-child(1){rotate:-38deg;margin-left:-14px}.spark b:nth-child(2){margin-left:-1.5px;height:28px}.spark b:nth-child(3){rotate:38deg;margin-left:11px}
+@keyframes spark{0%,11%{opacity:0;scale:1 .2}14%{opacity:1;scale:1 1}26%{opacity:0;scale:1 1.2}100%{opacity:0}}
+.onb .txt{display:grid;gap:14px}
+
+/* 02 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.card{background:var(--card);padding:12px;display:grid;gap:8px;text-align:left;transition:background .2s,transform .2s var(--ease)}
+.card:active{transform:scale(.97)}
+.card.sel{background:var(--coral)}
+.card .pic{height:150px;background:var(--white);display:grid;place-items:center;overflow:hidden}
+.card .pic img{height:142px;width:auto;display:block}
+.card .sub{font-size:13px}
+
+/* Bottle stage */
+.stage{position:absolute;inset:0;overflow:hidden}
+.bottle{position:absolute;left:50%;transform:translateX(-50%)}
+.bottle img{display:block;width:100%;height:100%;user-select:none}
+.zoom .bottle{transform:none}
+.zoom .slot{position:absolute}
+
+/* Front label */
+.lab{container-type:inline-size;position:relative;width:100%;height:100%}
+.front{background:var(--white)}
+.front .in{position:relative;height:100%;background:var(--white);overflow:hidden}
+.front .photo{position:absolute;inset:0}
+.front .photo img,.front .photo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.front .photo img.real{filter:grayscale(1) contrast(1.2) brightness(1.05)}
+.front .photo img:not(.real){opacity:.9}
+.front .photo.empty{border:1px dashed var(--ink);display:grid;place-items:center}
+.front .photo.empty span{font-family:var(--mono);font-weight:500;font-size:2.5cqw;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:0 8cqw}
+.front .grid2{position:relative;height:100%;display:flex;flex-direction:column;padding:4.2cqw 4.2cqw 3.6cqw;gap:2cqw}
+.front .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-weight:500;font-size:2.5cqw;letter-spacing:.06em;text-transform:uppercase}
+.front .row .iii{font-size:4.2cqw;color:var(--coral)}
+.front .big{font-weight:800;text-transform:uppercase;line-height:.88;letter-spacing:-.03em;font-size:8.7cqw;text-align:left;width:100%;padding:1.2cqw 1.6cqw;border:1px solid transparent;overflow-wrap:break-word;hyphens:auto}
+.front .big.hl{text-align:right;font-size:8cqw}
+.front .big.ph{opacity:.38;border:1px dashed var(--ink)}
+.front .big.act{border:2px solid var(--coral)}
+.front .grow{flex:1}
+.edit .front .big{cursor:pointer}
+.edit .front .big:hover{background:rgba(255,114,118,.08)}
+.edit .front .photo{cursor:pointer}
+
+/* Back label */
+.backl{background:var(--white);padding:6.3cqw 6.3cqw 5cqw;display:flex;flex-direction:column;gap:4.2cqw;height:100%}
+.backl .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-weight:500;font-size:2.5cqw;letter-spacing:.06em;text-transform:uppercase}
+.backl .row .iii{font-size:4.6cqw;color:var(--coral)}
+.backl .title{font-weight:800;text-transform:uppercase;font-size:8.4cqw;line-height:.9;letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:2cqw}
+.chip{display:inline-flex;align-items:center;gap:1.6cqw;padding:1.6cqw 3cqw;border:1px solid var(--line);font-weight:500;font-size:5.2cqw;line-height:1}
+.chip .x{color:var(--line);font-size:4.4cqw;cursor:pointer}
+.chip.add{border:1px dashed var(--ink);font-family:var(--mono);font-size:3cqw;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:2.3cqw 3cqw}
+.names{font-weight:500;font-size:6.6cqw;line-height:1.2}
+.tfield{display:grid;gap:1.4cqw;padding:2.4cqw 2.8cqw;border:1px dashed var(--ink);text-align:left;width:100%}
+.tfield.done{border-color:transparent;padding-left:0;padding-right:0}
+.tfield .k{font-family:var(--mono);font-weight:500;font-size:2.6cqw;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.tfield .v{font-size:4.6cqw;line-height:1.35}
+.tfield .v.ph{color:var(--line)}
+.edit .tfield{cursor:pointer}
+.backl .info{margin-top:auto;border-top:1px solid var(--ink);padding-top:2.6cqw}
+
+/* Sheet */
+.scrim{position:absolute;inset:0;z-index:20;background:rgba(33,14,13,.12);animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--card);padding:18px 22px calc(env(safe-area-inset-bottom) + 22px);display:grid;gap:12px;box-shadow:0 -10px 30px rgba(33,14,13,.12);animation:up .35s var(--ease)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .hd{display:flex;justify-content:space-between}
+.sheet .hd .count{color:var(--line)}
+.sheet input,.sheet textarea{width:100%;background:var(--white);border-bottom:1.5px solid var(--ink);padding:13px 12px;font-size:16px;resize:none}
+.sheet input:focus,.sheet textarea:focus{outline:none;border-color:var(--coral)}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pics button,.pics label{aspect-ratio:1;background:var(--white);border:1px solid var(--line) !important;position:relative;overflow:hidden;border:2px solid transparent;cursor:pointer}
+.pics canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
+.pics .sel{border-color:var(--ink)}
+.pics label{background:var(--white);border:1px dashed var(--ink);display:grid;place-items:center;text-align:center}
+.upload{position:relative;height:150px;background:var(--white);border:1px dashed var(--ink);display:grid;place-items:center;cursor:pointer;overflow:hidden;text-align:center;padding:0 20px}
+.upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.35}
+.upload span{position:relative;font-size:12px}
+
+/* 07 */
+.final{background:var(--coral)}
+.final .hero{padding:20px 22px 0;display:grid;gap:8px}
+.final .prod{position:relative;margin:14px 22px 0;background:var(--white);flex:1;min-height:0;overflow:hidden;cursor:pointer}
+.final .bottle{transform:none}
+.final .mini{position:absolute}
+.final .flip{transition:transform .5s var(--ease)}
+.final .tap{position:absolute;right:14px;top:46%;display:grid;justify-items:center;gap:6px}
+.final .tap span{width:42px;height:42px;border:1.5px dashed var(--ink);border-radius:50%;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.5}}
+.final .foot{background:var(--white)}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script>
+(() => {
+const app=document.getElementById('app');
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const DATE='22.11.2026';
+const WINES=[
+ {k:'Grauburgunder',s:'Frisch & vollmundig',img:'img/grau.png',ar:4.425,lx:.014,ly:.635,lw:.959,lh:.279},
+ {k:'Sauvignon Blanc',s:'Spritzig & frisch',img:'img/grau.png',ar:4.425,lx:.014,ly:.635,lw:.959,lh:.279},
+ {k:'Rosé',s:'Fruchtig & leicht',img:'img/rose.png',ar:4.403,lx:.006,ly:.645,lw:.983,lh:.282},
+ {k:'Riesling',s:'Klar & mineralisch',img:'img/grau.png',ar:4.425,lx:.014,ly:.635,lw:.959,lh:.279}
+];
+const S={step:1,wine:0,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',sheet:null,flipped:false};
+
+/* Zeichnungen statt Fotos: Tinte auf transparent, landen per Multiplizieren auf Koralle */
+function drawing(kind){
+ const c=document.createElement('canvas'); c.width=c.height=600; const g=c.getContext('2d');
+ g.strokeStyle='#210E0D'; g.fillStyle='#210E0D'; g.lineCap='round'; g.lineJoin='round';
+ if(kind===0){ // anstossen
+  g.lineWidth=9;
+  const glass=(x,y,r)=>{g.save();g.translate(x,y);g.rotate(r);g.beginPath();g.moveTo(-58,-150);g.quadraticCurveTo(-66,10,0,30);g.quadraticCurveTo(66,10,58,-150);g.stroke();
+   g.globalAlpha=.55;g.beginPath();g.moveTo(-56,-60);g.quadraticCurveTo(-60,20,0,28);g.quadraticCurveTo(60,20,56,-60);g.closePath();g.fill();g.globalAlpha=1;
+   g.beginPath();g.moveTo(0,30);g.lineTo(0,190);g.moveTo(-50,190);g.lineTo(50,190);g.stroke();g.restore();};
+  glass(190,330,.42); glass(300,300,0); glass(410,330,-.42);
+  g.lineWidth=7; [[300,95,300,40],[240,115,210,70],[360,115,390,70]].forEach(a=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[2],a[3]);g.stroke();});
+ } else if(kind===1){ // tisch mit kerzen
+  g.lineWidth=8; g.beginPath(); g.ellipse(300,470,270,70,0,0,7); g.stroke();
+  g.fillRect(278,170,44,250); g.fillRect(288,90,24,90);
+  [[150,380],[450,380]].forEach(([x,y])=>{g.fillRect(x-14,y-90,28,90); g.beginPath(); g.ellipse(x,y-112,11,22,0,0,7); g.fill();});
+  g.globalAlpha=.35; for(let i=0;i<14;i++){g.beginPath();g.arc(60+i*36,525+((i%2)*14),6,0,7);g.fill();} g.globalAlpha=1;
+ } else { // sofa mit freund:innen
+  g.lineWidth=8; g.beginPath(); g.roundRect(60,320,480,160,30); g.stroke(); g.beginPath(); g.roundRect(90,250,420,110,30); g.stroke();
+  [[190,'a'],[300,'b'],[410,'c']].forEach(([x])=>{g.beginPath();g.arc(x,215,46,0,7);g.fill();g.beginPath();g.roundRect(x-55,265,110,150,40);g.fill();});
+  g.lineWidth=6; g.beginPath(); g.moveTo(245,300); g.lineTo(255,230); g.stroke(); g.beginPath(); g.arc(256,222,14,0,7); g.stroke();
+ }
+ return c.toDataURL('image/png');
+}
+const DRAW=[drawing(0),drawing(1),drawing(2)];
+
+const bottleIMG=(w)=>`<img src="${w.img}" alt="Flasche ${w.k}" draggable="false">`;
+function frontHTML(active){
+ const p=S.photo!==null?`<div class="photo" data-f="photo">${S.photoReal?`<img class="real" src="${S.photo}" alt="">`:`<img src="${DRAW[S.photo]}" alt="">`}</div>`:`<div class="photo empty" data-f="photo"><span>+ Foto vom Abend – füllt die ganze Fläche</span></div>`;
+ const nm=S.name?esc(S.name):'Name eures Weins', hl=S.hl?esc(S.hl):'Highlight des Abends';
+ return `<div class="lab front"><div class="in">${p}<div class="grid2">
+  <div class="row"><span class="iii"><i></i><i></i><i></i></span><span>${esc(WINES[S.wine].k)} · Rheinhessen</span></div>
+  <button class="big ${S.name?'':'ph'} ${active==='name'?'act':''}" data-f="name">${nm}</button>
+  <div class="grow" data-f="photo"></div>
+  <button class="big hl ${S.hl?'':'ph'} ${active==='hl'?'act':''}" data-f="hl">${hl}</button>
+  <div class="row"><span>Abend vom ${DATE}</span><span>12,5 % vol. | 750 ml</span></div>
+ </div></div></div>`;
+}
+function backHTML(edit){
+ const names = edit
+  ? `<div class="chips">${S.names.map((n,i)=>`<span class="chip">${esc(n)}<span class="x" data-rm="${i}" role="button" aria-label="${esc(n)} entfernen">×</span></span>`).join('')}<span class="chip add" data-f="person" role="button">+ Name</span></div>`
+  : `<div class="names">${S.names.map(esc).join(' · ')||'—'}</div>`;
+ const t = S.text?`<div class="tfield ${edit?'':'done'}" data-f="text"><span class="k">Euer Text</span><span class="v">${esc(S.text)}</span></div>`
+  : (edit?`<div class="tfield" data-f="text"><span class="k">Euer Text</span><span class="v ph">Schreibt, was ihr wollt – ein Zitat, ein Insider, ein Gruss …</span></div>`:'');
+ return `<div class="lab backl">
+  <div class="row"><span class="iii"><i></i><i></i><i></i></span><span>III Freunde</span></div>
+  <div class="title">Freund*innen<br>des Abends</div>${names}${t}
+  <div class="row info"><span>${esc(WINES[S.wine].k)} · Rheinhessen</span><span>12,5 % vol.</span></div></div>`;
+}
+const top=(n)=>`<div class="top"><button class="back mono" data-go="back">← Zurück</button><span class="mono">0${n} / 07</span><span class="iii"><i></i><i></i><i></i></span></div>`;
+const tabs=()=>`<div class="tabs"><button class="mono ${S.side==='front'?'on':''}" data-side="front">Front</button><button class="mono ${S.side==='back'?'on':''}" data-side="back">Back</button></div>`;
+const foot=(label,info,dis)=>`<div class="foot">${info?`<span class="mono">${info}</span>`:''}<button class="btn" data-go="next" ${dis?'disabled':''}>${label}</button></div>`;
+
+const SHEETS={
+ name:{t:'Name eures Weins',max:24,key:'name',ph:'Cuvée Korkenzieher'},
+ hl:{t:'Highlight des Abends',max:28,key:'hl',ph:'Schuh als Öffner'},
+ text:{t:'Euer Text',max:90,key:'text',ph:'Auf viele weitere Abende!',area:true},
+ person:{t:'Wer war dabei? · Person ',max:16,key:'person',ph:'Name'}
+};
+function sheetHTML(){
+ const f=S.sheet; if(!f) return '';
+ if(f==='photo') return `<div class="scrim" data-close></div><div class="sheet"><div class="hd mono"><span>Foto vom Abend</span><span class="count">Füllt die ganze Fläche</span></div>
+  <label for="file" class="upload">${S.photoReal?`<img src="${S.photo}" alt="">`:''}<span class="mono">${S.photoReal?'Anderes Foto wählen':'+ Eigenes Foto aufnehmen oder auswählen'}</span></label>
+  <input type="file" id="file" accept="image/*" hidden>${S.photoReal?'<button class="btn" data-close>Übernehmen ✓</button>':''}</div>`;
+ const c=SHEETS[f]; const val=f==='person'?'':(S[c.key]||'');
+ const title=c.t+(f==='person'?(S.names.length+1):'');
+ return `<div class="scrim" data-close></div><form class="sheet" id="sf"><div class="hd mono"><label for="inp">${title}</label><span class="count" id="cnt">${f==='person'?'Beliebig viele':val.length+' / '+c.max}</span></div>
+  ${c.area?`<textarea id="inp" rows="2" maxlength="${c.max}" placeholder="${c.ph}">${esc(val)}</textarea>`:`<input id="inp" maxlength="${c.max}" placeholder="${c.ph}" value="${esc(val)}" autocomplete="off">`}
+  <button class="btn" type="submit">Übernehmen ✓</button></form>`;
+}
+
+function render(dir){
+ const n=S.step; let h='';
+ if(n===1){
+  h=`<div class="onb"><span class="mono">dreifreundeweine</span><div class="mark"><div class="spark"><b></b><b></b><b></b></div><div class="bars"><i></i><i></i><i></i></div></div>
+   <div class="txt"><h1>Dein Abend.<br>Deine Etikette.</h1><p class="lead">Gestaltet jetzt die Etikette von eurem Abend.</p></div></div>`;
+  h=`<div class="body">${h}</div>${foot('Dein Etikett gestalten →')}`;
+ } else if(n===2){
+  h=`${top(2)}<div class="body"><div class="pad"><h2>Welche Flasche gestaltet ihr?</h2><div class="grid">${WINES.map((w,i)=>`<button class="card ${S.wine===i?'sel':''}" data-wine="${i}"><div class="pic">${bottleIMG(w)}</div><span class="mono">${w.k}</span><span class="sub">${S.wine===i?'✓ Ausgewählt':w.s}</span></button>`).join('')}</div></div></div>${foot('Weiter →')}`;
+ } else if(n===3){
+  const active=['name','hl'].includes(S.sheet)?S.sheet:null;
+  h=`${top(S.sheet?4:3)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${frontHTML(active)}</div></div></div>${foot('Weiter zu Back →')}${sheetHTML()}`;
+ } else if(n===4){
+  h=`${top(S.sheet?5:6)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${backHTML(true)}</div></div></div>${foot('Etikette bestellen →','',!S.names.length)}${sheetHTML()}`;
+ } else {
+  h=`<div class="final" style="display:flex;flex-direction:column;height:100%"><div class="hero"><span class="mono">Bestellt · kommt in 3–5 Tagen</span><h1 style="font-size:52px">Dein Wein.</h1></div>
+   <div class="prod" data-flip role="button" aria-label="Flasche drehen"><div class="bottle">${bottleIMG(WINES[S.wine])}<div class="mini">${S.flipped?backHTML(false):frontHTML(null)}</div></div>
+   <div class="tap"><span></span><span class="mono" style="width:auto;height:auto;border:0;animation:none;text-align:center">Tippen<br>zum Drehen</span></div></div>
+   ${foot('Mit allen vom Abend teilen')}</div>`;
+ }
+ app.innerHTML=`<section class="screen ${dir==='back'?'back-anim':''}">${h}</section><p class="mono proto">Konzept-Prototyp · Semesterarbeit · keine echte Bestellung</p>`;
+ place();
+ const inp=document.getElementById('inp'); if(inp){setTimeout(()=>{try{inp.focus()}catch(e){}},300); inp.addEventListener('input',()=>{const c=SHEETS[S.sheet]; if(c&&S.sheet!=='person') document.getElementById('cnt').textContent=inp.value.length+' / '+c.max;});}
+ const file=document.getElementById('file'); if(file) file.addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{S.photo=r.result; S.photoReal=true; render();}; r.readAsDataURL(f);});
+ const sf=document.getElementById('sf'); if(sf) sf.addEventListener('submit',e=>{e.preventDefault(); const v=document.getElementById('inp').value.trim();
+  if(S.sheet==='person'){ if(v) S.names.push(v); } else S[SHEETS[S.sheet].key]=v;
+  S.sheet=null; buzz(20); render();});
+}
+
+function place(){
+ const w=WINES[S.wine];
+ const z=app.querySelector('.zoom'); if(z){const sw=z.clientWidth, sh=z.clientHeight; const LW=Math.min(272,sw-70); const W=LW/w.lw, H=W*w.ar; const LH=w.lh*H;
+  const lt=Math.max(16,(sh-LH)/2), ll=(sw-LW)/2; const b=z.querySelector('.bottle'), sl=z.querySelector('.slot');
+  Object.assign(b.style,{width:W+'px',height:H+'px',left:(ll-w.lx*W)+'px',top:(lt-w.ly*H)+'px'}); Object.assign(sl.style,{width:LW+'px',height:LH+'px',left:ll+'px',top:lt+'px'});}
+ const pr=app.querySelector('.final .prod'); if(pr){const ph=pr.clientHeight*0.94, W=ph/w.ar; const b=pr.querySelector('.bottle'); Object.assign(b.style,{width:W+'px',height:ph+'px',left:(pr.clientWidth/2-W/2-20)+'px',top:(pr.clientHeight*0.03)+'px'});
+  const m=pr.querySelector('.mini'); Object.assign(m.style,{left:(w.lx*W)+'px',top:(w.ly*ph)+'px',width:(w.lw*W)+'px',height:(w.lh*ph)+'px'});}
+}
+addEventListener('resize',place);
+app.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-wine],[data-f],[data-side],[data-close],[data-pic],[data-rm],[data-flip]'); if(!t) return;
+ if(t.dataset.rm!==undefined){e.stopPropagation(); S.names.splice(+t.dataset.rm,1); render(); return;}
+ if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===5){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
+ if(t.dataset.go==='back'){ if(S.step===4){S.step=3;S.side='front';} else S.step=Math.max(1,S.step-1); S.sheet=null; render('back'); return;}
+ if(t.dataset.wine!==undefined){S.wine=+t.dataset.wine; render(); return;}
+ if(t.dataset.side){S.side=t.dataset.side; S.step=t.dataset.side==='front'?3:4; S.sheet=null; render(); return;}
+ if(t.dataset.close!==undefined){S.sheet=null; render(); return;}
+ if(t.dataset.pic!==undefined){S.photo=+t.dataset.pic; S.photoReal=false; render(); return;}
+ if(t.dataset.flip!==undefined){S.flipped=!S.flipped; buzz(15); render(); return;}
+ if(t.dataset.f && !S.sheet && (S.step===3||S.step===4)){S.sheet=t.dataset.f; render(); return;}
+});
+render();
+})();
+</script>
+</body>
+</html>
