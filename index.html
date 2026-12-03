@@ -37,7 +37,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 .mono{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .iii{display:inline-flex;gap:.22em;height:1em;align-items:stretch}
-.iii i{display:block;width:.24em;background:currentColor}
+.iii i{display:block;width:.24em;background:currentColor;border-radius:.045em}
 
 .phone{position:relative;width:100%;height:100%;background:var(--white);overflow:clip}
 @media (min-width:520px){.phone{width:390px;height:min(100%,844px);border-radius:38px;box-shadow:0 30px 80px rgba(33,14,13,.18),0 0 0 10px #1b1414}}
@@ -67,7 +67,7 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .onb{display:flex;flex-direction:column;height:100%;padding:26px 22px 20px}
 .onb .mark{flex:1;display:grid;place-items:center}
 .onb .mark .bars{display:flex;gap:22px;height:170px;align-items:flex-end}
-.onb .mark .bars i{width:36px;height:100%;background:var(--ink);transform-origin:bottom;animation:grow .7s var(--spring) both}
+.onb .mark .bars i{width:36px;height:100%;background:var(--ink);border-radius:6px;transform-origin:bottom;animation:grow .7s var(--spring) both}
 .onb .mark .bars i:nth-child(2){animation-delay:.14s}.onb .mark .bars i:nth-child(3){animation-delay:.28s}
 @keyframes grow{from{transform:scaleY(0)}}
 /* Anstossen: die äusseren Striche kippen wie Gläser zur Mitte, klirren, federn zurück */
@@ -349,7 +349,7 @@ const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(
 function wrap(g,text,maxW){const words=String(text).split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines;}
 function fitBig(g,text,maxW,size,maxLines,weight=800){let s=size,lines;do{g.font=`${weight} ${s}px Archivo, Arial, sans-serif`;lines=wrap(g,text,maxW);s-=4;}while((lines.length>maxLines||lines.some(l=>g.measureText(l).width>maxW))&&s>30);return {lines,size:s+4};}
 function monoText(g,t,x,y,align='left',color=INK,size=24){g.font=`500 ${size}px "IBM Plex Mono", monospace`;if('letterSpacing' in g)g.letterSpacing='1.5px';g.fillStyle=color;g.textAlign=align;g.fillText(t.toUpperCase(),x,y);if('letterSpacing' in g)g.letterSpacing='0px';g.textAlign='left';}
-function iiiMark(g,x,y,h=56){g.fillStyle=CORAL;for(let i=0;i<3;i++)g.fillRect(x+i*26,y,15,h);}
+function iiiMark(g,x,y,h=56){g.fillStyle=CORAL;for(let i=0;i<3;i++){g.beginPath();g.roundRect(x+i*26,y,15,h,2.6);g.fill();}}
 async function fontsReady(){try{await Promise.all([document.fonts.load('800 96px Archivo'),document.fonts.load('500 48px Archivo'),document.fonts.load('400 40px Archivo'),document.fonts.load('500 24px "IBM Plex Mono"')]);}catch(e){}}
 async function squareFront(){
  const c=document.createElement('canvas');c.width=c.height=SQ;const g=c.getContext('2d');const M=84,W=SQ-2*M;
