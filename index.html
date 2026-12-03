@@ -158,6 +158,17 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .upload span{position:relative;font-size:12px}
 
 /* 07 */
+.thumbs2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.thumbs2 img{width:100%;aspect-ratio:1;background:var(--card);display:block;box-shadow:0 6px 18px rgba(33,14,13,.1)}
+.sum{list-style:none;border-top:1px solid var(--ink)}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sum li span:last-child{color:var(--grey)}
+.sum .ok{color:var(--ink)!important;font-family:var(--mono);font-weight:500;font-size:13px}
+.sum .tot{font-weight:800;text-transform:uppercase;border-bottom:1px solid var(--ink)}
+.sum .tot span:last-child{color:var(--ink)}
+.ship{display:grid;gap:8px;margin-top:6px}
+.ship input{width:100%;background:var(--card);border-bottom:1.5px solid var(--ink);padding:14px;font-size:17px}
+.ship input:focus{outline:none;border-color:var(--coral);background:var(--white)}
 .co-in{display:grid;gap:12px;height:100%;align-content:start}
 .squares{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -22px 0;padding:6px 22px 4px;scrollbar-width:none}
 .squares::-webkit-scrollbar{display:none}
@@ -248,7 +259,7 @@ function backHTML(edit){
   <div class="title">Freund*innen<br>des Abends</div>${names}${t}
   <div class="row info"><span>${esc(WINES[S.wine].k)} · Rheinhessen</span><span>12,5 % vol.</span></div></div>`;
 }
-const top=(n)=>`<div class="top"><button class="back mono" data-go="back">← Zurück</button><span class="mono">0${n} / 07</span><span class="iii"><i></i><i></i><i></i></span></div>`;
+const top=(n)=>`<div class="top"><button class="back mono" data-go="back">← Zurück</button><span class="mono">0${n} / 08</span><span class="iii"><i></i><i></i><i></i></span></div>`;
 const tabs=()=>`<div class="tabs"><button class="mono ${S.side==='front'?'on':''}" data-side="front">Front</button><button class="mono ${S.side==='back'?'on':''}" data-side="back">Back</button></div>`;
 const foot=(label,info,dis)=>`<div class="foot">${info?`<span class="mono">${info}</span>`:''}<button class="btn" data-go="next" ${dis?'disabled':''}>${label}</button></div>`;
 
@@ -282,24 +293,36 @@ function render(dir){
   const active=['name','hl'].includes(S.sheet)?S.sheet:null;
   h=`${top(S.sheet?4:3)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${frontHTML(active)}</div></div></div>${foot('Weiter zu Back →')}${sheetHTML()}`;
  } else if(n===4){
-  h=`${top(S.sheet?5:6)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${backHTML(true)}</div></div></div>${foot('Zum Checkout →','',!S.names.length)}${sheetHTML()}`;
+  h=`${top(S.sheet?5:6)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${backHTML(true)}</div></div></div>${foot('Weiter zur Bestellung →','',!S.names.length)}${sheetHTML()}`;
+ } else if(n===5){
+  h=`${top(7)}<div class="body"><div class="pad co-in">
+    <h2>Bestellen</h2>
+    <div class="thumbs2"><img id="sqF" alt="Front"><img id="sqB" alt="Back"></div>
+    <ul class="sum">
+      <li><span>3 Sticker · Front + Back</span><span>einer pro Strich</span></li>
+      <li><span>Gutschein</span><span class="ok">III-MESSE ✓</span></li>
+      <li class="tot"><span>Total</span><span>Gratis</span></li>
+    </ul>
+    <div class="ship"><label class="mono" for="shipName">Lieferung an</label>
+      <input id="shipName" placeholder="Name" autocomplete="off"><input id="shipAdr" placeholder="Strasse, PLZ Ort" autocomplete="off">
+      <span class="mono hint" style="text-align:left">Prototyp: wird nicht gespeichert</span></div>
+  </div></div>${foot('Kostenlos bestellen →')}`;
  } else {
-  h=`${top(7)}<div class="body co"><div class="pad co-in">
-    <h2>Euer Etikett.</h2>
-    <p class="lead">Front und Back als Bild – speichert es auf dem Handy oder schickt es allen vom Abend.</p>
+  h=`${top(8)}<div class="body co"><div class="pad co-in">
+    <h2>Bestellt!</h2>
+    <p class="lead">Eure Sticker kommen vor eurem nächsten Weinabend. Teilt das Etikett schon jetzt mit allen vom Abend.</p>
     <div class="squares" id="squares">
       <figure><img id="sqF" alt="Front eurer Etikette"><figcaption class="mono">Front</figcaption></figure>
       <figure><img id="sqB" alt="Back eurer Etikette"><figcaption class="mono">Back</figcaption></figure>
     </div>
     <div class="dots"><i class="on"></i><i></i></div>
-    <p class="mono hint">Tipp: Bild gedrückt halten → «In Fotos sichern»</p>
     <p class="mono status" id="coStatus" role="status"></p>
   </div></div>
   <div class="foot"><button class="btn" data-act="share">Teilen · AirDrop, WhatsApp …</button><button class="btn ghost" data-act="save">Auf dem Handy speichern</button><button class="link mono" data-act="restart">Neues Etikett gestalten</button></div>`;
  }
  app.innerHTML=`<section class="screen ${dir==='back'?'back-anim':''}">${h}</section><p class="mono proto">Konzept-Prototyp · Semesterarbeit · keine echte Bestellung</p>`;
  place();
- if(S.step===5) drawSquares();
+ if(S.step>=5) drawSquares();
  const inp=document.getElementById('inp'); if(inp){setTimeout(()=>{try{inp.focus()}catch(e){}},300); inp.addEventListener('input',()=>{const c=SHEETS[S.sheet]; if(c&&S.sheet!=='person') document.getElementById('cnt').textContent=inp.value.length+' / '+c.max;});}
  const file=document.getElementById('file'); if(file) file.addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{S.photo=r.result; S.photoReal=true; render();}; r.readAsDataURL(f);});
  const sf=document.getElementById('sf'); if(sf) sf.addEventListener('submit',e=>{e.preventDefault(); const v=document.getElementById('inp').value.trim();
@@ -380,7 +403,7 @@ app.addEventListener('click',e=>{
  const act=e.target.closest('[data-act]'); if(act){const a=act.dataset.act; if(a==='share') shareAll(); else if(a==='save') saveAll(); else if(a==='restart'){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false,sheet:null}); render();} return;}
  const t=e.target.closest('[data-go],[data-wine],[data-f],[data-side],[data-close],[data-pic],[data-rm],[data-flip]'); if(!t) return;
  if(t.dataset.rm!==undefined){e.stopPropagation(); S.names.splice(+t.dataset.rm,1); render(); return;}
- if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===5){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
+ if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===6){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
  if(t.dataset.go==='back'){ if(S.step===4){S.step=3;S.side='front';} else S.step=Math.max(1,S.step-1); S.sheet=null; render('back'); return;}
  if(t.dataset.wine!==undefined){S.wine=+t.dataset.wine; render(); return;}
  if(t.dataset.side){S.side=t.dataset.side; S.step=t.dataset.side==='front'?3:4; S.sheet=null; render(); return;}
