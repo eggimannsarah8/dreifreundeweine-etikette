@@ -105,7 +105,7 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .front .in{position:relative;height:100%;background:var(--white);overflow:hidden}
 .front .photo{position:relative;flex:1;min-height:0;background:var(--card);overflow:hidden}
 .front .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.front .photo img.real{filter:grayscale(1) contrast(1.2) brightness(1.05)}
+.front .photo img.real{filter:none}
 .front .photo img:not(.real){opacity:.9}
 .front .photo.empty{border:1px dashed var(--ink);background:none;display:grid;place-items:center}
 .front .photo.empty span{font-family:var(--mono);font-weight:500;font-size:3.6cqw;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:0 8cqw}
@@ -154,7 +154,7 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .pics .sel{border-color:var(--ink)}
 .pics label{background:var(--white);border:1px dashed var(--ink);display:grid;place-items:center;text-align:center}
 .upload{position:relative;height:150px;background:var(--white);border:1px dashed var(--ink);display:grid;place-items:center;cursor:pointer;overflow:hidden;text-align:center;padding:0 20px}
-.upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.35}
+.upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
 .upload span{position:relative;font-size:12px}
 
 /* 07 */
@@ -349,7 +349,7 @@ async function squareFront(){
  const hlH=S.hl?hl.lines.length*hl.size*0.92:0;
  const pTop=y+34, pBot=bottomY-40-(S.hl?hlH+30:0);
  if(S.photoReal&&S.photo){const im=await loadImg(S.photo);const pw=W,ph=pBot-pTop;const r=Math.max(pw/im.width,ph/im.height);const sw=pw/r,sh=ph/r;
-  g.save();g.filter='grayscale(1) contrast(1.2)';g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,M,pTop,pw,ph);g.restore();}
+  g.save();g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,M,pTop,pw,ph);g.restore();}
  else{g.fillStyle='#F4F2EF';g.fillRect(M,pTop,W,pBot-pTop);monoText(g,'Foto vom Abend',SQ/2,(pTop+pBot)/2,'center','#8A8480');}
  if(S.hl){let hy=pBot+26;g.fillStyle=INK;hl.lines.forEach(l=>{hy+=hl.size*0.9;g.font=`800 ${hl.size}px Archivo, Arial, sans-serif`;g.fillText(l,M,hy);});}
  monoText(g,'Abend vom '+DATE,M,bottomY);monoText(g,'12,5 % vol. | 750 ml',SQ-M,bottomY,'right');
