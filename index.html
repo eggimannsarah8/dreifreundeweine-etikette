@@ -320,7 +320,7 @@ function render(dir){
   </div></div>
   <div class="foot"><button class="btn" data-act="share">Teilen · AirDrop, WhatsApp …</button><button class="btn ghost" data-act="save">Auf dem Handy speichern</button><button class="link mono" data-act="restart">Neues Etikett gestalten</button></div>`;
  }
- app.innerHTML=`<section class="screen ${dir==='back'?'back-anim':''}">${h}</section><p class="mono proto">Konzept-Prototyp · Semesterarbeit · keine echte Bestellung</p>`;
+ app.innerHTML=`<section class="screen ${dir==='back'?'back-anim':''}">${h}</section>`;
  place();
  if(S.step>=5) drawSquares();
  const inp=document.getElementById('inp'); if(inp){setTimeout(()=>{try{inp.focus()}catch(e){}},300); inp.addEventListener('input',()=>{const c=SHEETS[S.sheet]; if(c&&S.sheet!=='person') document.getElementById('cnt').textContent=inp.value.length+' / '+c.max;});}
