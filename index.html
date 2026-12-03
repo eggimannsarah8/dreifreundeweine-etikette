@@ -10,7 +10,6 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="III Etikette">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,17 +103,17 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .lab{container-type:inline-size;position:relative;width:100%;height:100%}
 .front{background:var(--white)}
 .front .in{position:relative;height:100%;background:var(--white);overflow:hidden}
-.front .photo{position:absolute;inset:0}
-.front .photo img,.front .photo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.front .photo{position:relative;flex:1;min-height:0;background:var(--card);overflow:hidden}
+.front .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .front .photo img.real{filter:grayscale(1) contrast(1.2) brightness(1.05)}
 .front .photo img:not(.real){opacity:.9}
-.front .photo.empty{border:1px dashed var(--ink);display:grid;place-items:center}
+.front .photo.empty{border:1px dashed var(--ink);background:none;display:grid;place-items:center}
 .front .photo.empty span{font-family:var(--mono);font-weight:500;font-size:2.5cqw;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:0 8cqw}
-.front .grid2{position:relative;height:100%;display:flex;flex-direction:column;padding:4.2cqw 4.2cqw 3.6cqw;gap:2cqw}
+.front .grid2{position:relative;height:100%;display:flex;flex-direction:column;padding:4.2cqw 4.2cqw 3.6cqw;gap:2.6cqw}
 .front .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-weight:500;font-size:2.5cqw;letter-spacing:.06em;text-transform:uppercase}
 .front .row .iii{font-size:4.2cqw;color:var(--coral)}
-.front .big{font-weight:800;text-transform:uppercase;line-height:.88;letter-spacing:-.03em;font-size:8.7cqw;text-align:left;width:100%;padding:1.2cqw 1.6cqw;border:1px solid transparent;overflow-wrap:break-word;hyphens:auto}
-.front .big.hl{text-align:right;font-size:8cqw}
+.front .big{flex:none;font-weight:800;text-transform:uppercase;line-height:.88;letter-spacing:-.03em;font-size:8.2cqw;text-align:left;width:100%;padding:1.2cqw 1.6cqw;border:1px solid transparent;overflow-wrap:break-word;hyphens:auto}
+.front .big.hl{text-align:left;font-size:6.4cqw}
 .front .big.ph{opacity:.38;border:1px dashed var(--ink)}
 .front .big.act{border:2px solid var(--coral)}
 .front .grow{flex:1}
@@ -159,6 +158,18 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .upload span{position:relative;font-size:12px}
 
 /* 07 */
+.co-in{display:grid;gap:12px;height:100%;align-content:start}
+.squares{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -22px 0;padding:6px 22px 4px;scrollbar-width:none}
+.squares::-webkit-scrollbar{display:none}
+.squares figure{flex:0 0 84%;scroll-snap-align:center;display:grid;gap:8px}
+.squares img{width:100%;aspect-ratio:1;display:block;background:var(--card);box-shadow:0 10px 28px rgba(33,14,13,.12);-webkit-touch-callout:default}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s var(--ease),background .3s}
+.dots i.on{width:18px;background:var(--ink)}
+.hint{color:var(--grey);text-align:center}
+.status{color:var(--coral);text-align:center;min-height:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.link{color:var(--grey);text-decoration:underline;text-underline-offset:3px;padding:4px;justify-self:center}
 .final{background:var(--coral)}
 .final .hero{padding:20px 22px 0;display:grid;gap:8px}
 .final .prod{position:relative;margin:14px 22px 0;background:var(--white);flex:1;min-height:0;overflow:hidden;cursor:pointer}
@@ -216,12 +227,12 @@ const DRAW=[drawing(0),drawing(1),drawing(2)];
 
 const bottleIMG=(w)=>`<img src="${w.img}" alt="Flasche ${w.k}" draggable="false">`;
 function frontHTML(active){
- const p=S.photo!==null?`<div class="photo" data-f="photo">${S.photoReal?`<img class="real" src="${S.photo}" alt="">`:`<img src="${DRAW[S.photo]}" alt="">`}</div>`:`<div class="photo empty" data-f="photo"><span>+ Foto vom Abend – füllt die ganze Fläche</span></div>`;
+ const p=S.photo!==null&&S.photoReal?`<div class="photo" data-f="photo"><img class="real" src="${S.photo}" alt=""></div>`:`<div class="photo empty" data-f="photo"><span>+ Foto vom Abend</span></div>`;
  const nm=S.name?esc(S.name):'Name eures Weins', hl=S.hl?esc(S.hl):'Highlight des Abends';
- return `<div class="lab front"><div class="in">${p}<div class="grid2">
+ return `<div class="lab front"><div class="in"><div class="grid2">
   <div class="row"><span class="iii"><i></i><i></i><i></i></span><span>${esc(WINES[S.wine].k)} · Rheinhessen</span></div>
   <button class="big ${S.name?'':'ph'} ${active==='name'?'act':''}" data-f="name">${nm}</button>
-  <div class="grow" data-f="photo"></div>
+  ${p}
   <button class="big hl ${S.hl?'':'ph'} ${active==='hl'?'act':''}" data-f="hl">${hl}</button>
   <div class="row"><span>Abend vom ${DATE}</span><span>12,5 % vol. | 750 ml</span></div>
  </div></div></div>`;
@@ -271,20 +282,89 @@ function render(dir){
   const active=['name','hl'].includes(S.sheet)?S.sheet:null;
   h=`${top(S.sheet?4:3)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${frontHTML(active)}</div></div></div>${foot('Weiter zu Back →')}${sheetHTML()}`;
  } else if(n===4){
-  h=`${top(S.sheet?5:6)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${backHTML(true)}</div></div></div>${foot('Etikette bestellen →','',!S.names.length)}${sheetHTML()}`;
+  h=`${top(S.sheet?5:6)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${backHTML(true)}</div></div></div>${foot('Zum Checkout →','',!S.names.length)}${sheetHTML()}`;
  } else {
-  h=`<div class="final" style="display:flex;flex-direction:column;height:100%"><div class="hero"><span class="mono">Bestellt · kommt in 3–5 Tagen</span><h1 style="font-size:52px">Dein Wein.</h1></div>
-   <div class="prod" data-flip role="button" aria-label="Flasche drehen"><div class="bottle">${bottleIMG(WINES[S.wine])}<div class="mini">${S.flipped?backHTML(false):frontHTML(null)}</div></div>
-   <div class="tap"><span></span><span class="mono" style="width:auto;height:auto;border:0;animation:none;text-align:center">Tippen<br>zum Drehen</span></div></div>
-   ${foot('Mit allen vom Abend teilen')}</div>`;
+  h=`${top(7)}<div class="body co"><div class="pad co-in">
+    <h2>Euer Etikett.</h2>
+    <p class="lead">Front und Back als Bild – speichert es auf dem Handy oder schickt es allen vom Abend.</p>
+    <div class="squares" id="squares">
+      <figure><img id="sqF" alt="Front eurer Etikette"><figcaption class="mono">Front</figcaption></figure>
+      <figure><img id="sqB" alt="Back eurer Etikette"><figcaption class="mono">Back</figcaption></figure>
+    </div>
+    <div class="dots"><i class="on"></i><i></i></div>
+    <p class="mono hint">Tipp: Bild gedrückt halten → «In Fotos sichern»</p>
+    <p class="mono status" id="coStatus" role="status"></p>
+  </div></div>
+  <div class="foot"><button class="btn" data-act="share">Teilen · AirDrop, WhatsApp …</button><button class="btn ghost" data-act="save">Auf dem Handy speichern</button><button class="link mono" data-act="restart">Neues Etikett gestalten</button></div>`;
  }
  app.innerHTML=`<section class="screen ${dir==='back'?'back-anim':''}">${h}</section><p class="mono proto">Konzept-Prototyp · Semesterarbeit · keine echte Bestellung</p>`;
  place();
+ if(S.step===5) drawSquares();
  const inp=document.getElementById('inp'); if(inp){setTimeout(()=>{try{inp.focus()}catch(e){}},300); inp.addEventListener('input',()=>{const c=SHEETS[S.sheet]; if(c&&S.sheet!=='person') document.getElementById('cnt').textContent=inp.value.length+' / '+c.max;});}
  const file=document.getElementById('file'); if(file) file.addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{S.photo=r.result; S.photoReal=true; render();}; r.readAsDataURL(f);});
  const sf=document.getElementById('sf'); if(sf) sf.addEventListener('submit',e=>{e.preventDefault(); const v=document.getElementById('inp').value.trim();
   if(S.sheet==='person'){ if(v) S.names.push(v); } else S[SHEETS[S.sheet].key]=v;
   S.sheet=null; buzz(20); render();});
+}
+
+
+/* ---------- Checkout: Front & Back als quadratische Bilder ---------- */
+const SQ=1080, INK='#210E0D', CORAL='#FF7276', LINE='#CFCAC4';
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+function wrap(g,text,maxW){const words=String(text).split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines;}
+function fitBig(g,text,maxW,size,maxLines,weight=800){let s=size,lines;do{g.font=`${weight} ${s}px Archivo, Arial, sans-serif`;lines=wrap(g,text,maxW);s-=4;}while((lines.length>maxLines||lines.some(l=>g.measureText(l).width>maxW))&&s>30);return {lines,size:s+4};}
+function monoText(g,t,x,y,align='left',color=INK,size=24){g.font=`500 ${size}px "IBM Plex Mono", monospace`;if('letterSpacing' in g)g.letterSpacing='1.5px';g.fillStyle=color;g.textAlign=align;g.fillText(t.toUpperCase(),x,y);if('letterSpacing' in g)g.letterSpacing='0px';g.textAlign='left';}
+function iiiMark(g,x,y,h=56){g.fillStyle=CORAL;for(let i=0;i<3;i++)g.fillRect(x+i*26,y,15,h);}
+async function fontsReady(){try{await Promise.all([document.fonts.load('800 96px Archivo'),document.fonts.load('500 48px Archivo'),document.fonts.load('400 40px Archivo'),document.fonts.load('500 24px "IBM Plex Mono"')]);}catch(e){}}
+async function squareFront(){
+ const c=document.createElement('canvas');c.width=c.height=SQ;const g=c.getContext('2d');const M=84,W=SQ-2*M;
+ g.fillStyle='#fff';g.fillRect(0,0,SQ,SQ);
+ iiiMark(g,M,M);monoText(g,WINES[S.wine].k+' · Rheinhessen',SQ-M,M+40,'right');
+ const nm=fitBig(g,(S.name||'Euer Wein').toUpperCase(),W,104,2);g.fillStyle=INK;g.textBaseline='alphabetic';
+ let y=M+56+40;nm.lines.forEach(l=>{y+=nm.size*0.9;g.font=`800 ${nm.size}px Archivo, Arial, sans-serif`;g.fillText(l,M,y);});
+ const bottomY=SQ-M; const hl=fitBig(g,(S.hl||'').toUpperCase(),W,64,2);
+ const hlH=S.hl?hl.lines.length*hl.size*0.92:0;
+ const pTop=y+34, pBot=bottomY-40-(S.hl?hlH+30:0);
+ if(S.photoReal&&S.photo){const im=await loadImg(S.photo);const pw=W,ph=pBot-pTop;const r=Math.max(pw/im.width,ph/im.height);const sw=pw/r,sh=ph/r;
+  g.save();g.filter='grayscale(1) contrast(1.2)';g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,M,pTop,pw,ph);g.restore();}
+ else{g.fillStyle='#F4F2EF';g.fillRect(M,pTop,W,pBot-pTop);monoText(g,'Foto vom Abend',SQ/2,(pTop+pBot)/2,'center','#8A8480');}
+ if(S.hl){let hy=pBot+26;g.fillStyle=INK;hl.lines.forEach(l=>{hy+=hl.size*0.9;g.font=`800 ${hl.size}px Archivo, Arial, sans-serif`;g.fillText(l,M,hy);});}
+ monoText(g,'Abend vom '+DATE,M,bottomY);monoText(g,'12,5 % vol. | 750 ml',SQ-M,bottomY,'right');
+ return c;}
+async function squareBack(){
+ const c=document.createElement('canvas');c.width=c.height=SQ;const g=c.getContext('2d');const M=84,W=SQ-2*M;
+ g.fillStyle='#fff';g.fillRect(0,0,SQ,SQ);
+ iiiMark(g,M,M);monoText(g,'III Freunde',SQ-M,M+40,'right');
+ g.fillStyle=INK;g.font='800 92px Archivo, Arial, sans-serif';let y=M+56+40;
+ ['FREUND*INNEN','DES ABENDS'].forEach(l=>{y+=86;g.fillText(l,M,y);});
+ g.font='500 52px Archivo, Arial, sans-serif';const nl=wrap(g,S.names.join(' · ')||'—',W);y+=36;nl.slice(0,4).forEach(l=>{y+=62;g.fillText(l,M,y);});
+ if(S.text){y+=60;monoText(g,'Euer Text',M,y,'left',CORAL,22);g.fillStyle=INK;g.font='400 42px Archivo, Arial, sans-serif';wrap(g,S.text,W).slice(0,5).forEach(l=>{y+=56;g.fillText(l,M,y);});}
+ g.fillStyle=INK;g.fillRect(M,SQ-M-46,W,2);monoText(g,WINES[S.wine].k+' · Rheinhessen',M,SQ-M);monoText(g,'Abend vom '+DATE,SQ-M,SQ-M,'right');
+ return c;}
+let SQS=null;
+async function drawSquares(){
+ await fontsReady();
+ const [f,b]=await Promise.all([squareFront(),squareBack()]);
+ SQS={f,b};
+ const fi=document.getElementById('sqF'),bi=document.getElementById('sqB'); if(fi) fi.src=f.toDataURL('image/png'); if(bi) bi.src=b.toDataURL('image/png');
+ const sq=document.getElementById('squares'); if(sq) sq.addEventListener('scroll',()=>{const i=Math.round(sq.scrollLeft/(sq.clientWidth*0.84));document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i));},{passive:true});
+}
+const blobOf=c=>new Promise(r=>c.toBlob(r,'image/png'));
+const slug=()=>(S.name||'etikette').toLowerCase().replace(/[^a-z0-9äöü]+/g,'-').replace(/^-|-$/g,'')||'etikette';
+let DL=null; try{ if(window.claude&&window.claude.use) window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{}); }catch(e){}
+const say=t=>{const el=document.getElementById('coStatus'); if(el) el.textContent=t;};
+async function saveAll(){
+ if(!SQS) return; const files=[[`III-${slug()}-front.png`,await blobOf(SQS.f)],[`III-${slug()}-back.png`,await blobOf(SQS.b)]];
+ if(DL){ for(const [name,blob] of files){ try{ await DL.save({filename:name,data:blob}); }catch(e){ if(e&&e.code==='declined'){say('Abgebrochen.');return;} if(e&&(e.code==='unavailable'||e.code==='host_unavailable')){DL=null;break;} } } if(DL){say('Gespeichert ✓');return;} }
+ for(const [name,blob] of files){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+ say('Falls nichts passiert: Bild gedrückt halten → «In Fotos sichern».');
+}
+async function shareAll(){
+ if(!SQS) return;
+ const files=[new File([await blobOf(SQS.f)],`III-${slug()}-front.png`,{type:'image/png'}),new File([await blobOf(SQS.b)],`III-${slug()}-back.png`,{type:'image/png'})];
+ try{ if(navigator.canShare&&navigator.canShare({files})){ await navigator.share({files,title:'Unser Etikett vom '+DATE,text:'Unsere III Etikette vom Abend 🍷'}); say('Geteilt ✓'); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+ if(DL){ await saveAll(); return; }
+ say('Teilen geht hier nicht direkt: Bild gedrückt halten → «Teilen» oder speichern.');
 }
 
 function place(){
@@ -297,6 +377,7 @@ function place(){
 }
 addEventListener('resize',place);
 app.addEventListener('click',e=>{
+ const act=e.target.closest('[data-act]'); if(act){const a=act.dataset.act; if(a==='share') shareAll(); else if(a==='save') saveAll(); else if(a==='restart'){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false,sheet:null}); render();} return;}
  const t=e.target.closest('[data-go],[data-wine],[data-f],[data-side],[data-close],[data-pic],[data-rm],[data-flip]'); if(!t) return;
  if(t.dataset.rm!==undefined){e.stopPropagation(); S.names.splice(+t.dataset.rm,1); render(); return;}
  if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===5){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
