@@ -41,8 +41,9 @@ button{cursor:pointer}
 
 .phone{position:relative;width:100%;height:100%;background:var(--white);overflow:clip}
 @media (min-width:520px){.phone{width:390px;height:min(100%,844px);border-radius:38px;box-shadow:0 30px 80px rgba(33,14,13,.18),0 0 0 10px #1b1414}}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--white);animation:in .45s var(--ease)}
-.screen.back-anim{animation:inBack .45s var(--ease)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--white)}
+.screen.anim{animation:in .45s var(--ease)}
+.screen.anim.back-anim{animation:inBack .45s var(--ease)}
 @keyframes in{from{transform:translateX(30px);opacity:0}}
 @keyframes inBack{from{transform:translateX(-30px);opacity:0}}
 .top{display:flex;align-items:center;justify-content:space-between;height:52px;padding:calc(env(safe-area-inset-top)) 22px 0;border-bottom:1px solid var(--ink);flex:none;margin-top:8px}
@@ -281,6 +282,7 @@ function sheetHTML(){
   <button class="btn" type="submit">Übernehmen ✓</button></form>`;
 }
 
+let LASTSTEP=null;
 function render(dir){
  const n=S.step; let h='';
  if(n===1){
@@ -320,7 +322,8 @@ function render(dir){
   </div></div>
   <div class="foot"><button class="btn" data-act="share">Teilen · AirDrop, WhatsApp …</button><button class="btn ghost" data-act="save">Auf dem Handy speichern</button><button class="link mono" data-act="restart">Neues Etikett gestalten</button></div>`;
  }
- app.innerHTML=`<section class="screen ${dir==='back'?'back-anim':''}">${h}</section>`;
+ const anim=S.step!==LASTSTEP; LASTSTEP=S.step;
+ app.innerHTML=`<section class="screen ${anim?'anim':''} ${dir==='back'?'back-anim':''}">${h}</section>`;
  place();
  if(S.step>=5) drawSquares();
  const inp=document.getElementById('inp'); if(inp){setTimeout(()=>{try{inp.focus()}catch(e){}},300); inp.addEventListener('input',()=>{const c=SHEETS[S.sheet]; if(c&&S.sheet!=='person') document.getElementById('cnt').textContent=inp.value.length+' / '+c.max;});}
@@ -405,7 +408,7 @@ app.addEventListener('click',e=>{
  if(t.dataset.rm!==undefined){e.stopPropagation(); S.names.splice(+t.dataset.rm,1); render(); return;}
  if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===6){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
  if(t.dataset.go==='back'){ if(S.step===4){S.step=3;S.side='front';} else S.step=Math.max(1,S.step-1); S.sheet=null; render('back'); return;}
- if(t.dataset.wine!==undefined){S.wine=+t.dataset.wine; render(); return;}
+ if(t.dataset.wine!==undefined){S.wine=+t.dataset.wine; document.querySelectorAll('.card').forEach((c,i)=>{c.classList.toggle('sel',i===S.wine); const sub=c.querySelector('.sub'); if(sub) sub.textContent=i===S.wine?'✓ Ausgewählt':WINES[i].s;}); buzz(10); return;}
  if(t.dataset.side){S.side=t.dataset.side; S.step=t.dataset.side==='front'?3:4; S.sheet=null; render(); return;}
  if(t.dataset.close!==undefined){S.sheet=null; render(); return;}
  if(t.dataset.pic!==undefined){S.photo=+t.dataset.pic; S.photoReal=false; render(); return;}
