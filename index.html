@@ -170,6 +170,12 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .ship{display:grid;gap:8px;margin-top:6px}
 .ship input{width:100%;background:var(--card);border-bottom:1.5px solid var(--ink);padding:14px;font-size:17px}
 .ship input:focus{outline:none;border-color:var(--coral);background:var(--white)}
+.pvbody{display:flex;flex-direction:column}
+.pvhead{padding-bottom:0;display:grid;gap:6px}
+.pv{position:relative;flex:1;min-height:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.pv:active{cursor:grabbing}
+.pvb{position:absolute;display:block;pointer-events:none}
+#pvc{position:absolute;pointer-events:none}
 .co-in{display:grid;gap:12px;height:100%;align-content:start}
 .squares{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -22px 0;padding:6px 22px 4px;scrollbar-width:none}
 .squares::-webkit-scrollbar{display:none}
@@ -260,7 +266,7 @@ function backHTML(edit){
   <div class="title">Freund*innen<br>des Abends</div>${names}${t}
   <div class="row info"><span>${esc(WINES[S.wine].k)} · Rheinhessen</span><span>12,5 % vol.</span></div></div>`;
 }
-const top=(n)=>`<div class="top"><button class="back mono" data-go="back">← Zurück</button><span class="mono">0${n} / 08</span><span class="iii"><i></i><i></i><i></i></span></div>`;
+const top=(n)=>`<div class="top"><button class="back mono" data-go="back">← Zurück</button><span class="mono">0${n} / 09</span><span class="iii"><i></i><i></i><i></i></span></div>`;
 const tabs=()=>`<div class="tabs"><button class="mono ${S.side==='front'?'on':''}" data-side="front">Front</button><button class="mono ${S.side==='back'?'on':''}" data-side="back">Back</button></div>`;
 const foot=(label,info,dis)=>`<div class="foot">${info?`<span class="mono">${info}</span>`:''}<button class="btn" data-go="next" ${dis?'disabled':''}>${label}</button></div>`;
 
@@ -295,9 +301,12 @@ function render(dir){
   const active=['name','hl'].includes(S.sheet)?S.sheet:null;
   h=`${top(S.sheet?4:3)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${frontHTML(active)}</div></div></div>${foot('Weiter zu Back →')}${sheetHTML()}`;
  } else if(n===4){
-  h=`${top(S.sheet?5:6)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${backHTML(true)}</div></div></div>${foot('Weiter zur Bestellung →','',!S.names.length)}${sheetHTML()}`;
+  h=`${top(S.sheet?5:6)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${backHTML(true)}</div></div></div>${foot('Flasche ansehen →','',!S.names.length)}${sheetHTML()}`;
  } else if(n===5){
-  h=`${top(7)}<div class="body"><div class="pad co-in">
+  h=`${top(7)}<div class="body pvbody"><div class="pad pvhead"><h2>Eure Flasche.</h2><p class="mono hint" style="text-align:left">Mit dem Finger drehen</p></div>
+    <div class="pv" id="pv"><img class="pvb" src="${WINES[S.wine].img}" alt="Eure Flasche" draggable="false"><canvas id="pvc" aria-label="Etikett rundherum"></canvas></div></div>${foot('Weiter zur Bestellung →')}`;
+ } else if(n===6){
+  h=`${top(8)}<div class="body"><div class="pad co-in">
     <h2>Bestellen</h2>
     <div class="thumbs2"><img id="sqF" alt="Front"><img id="sqB" alt="Back"></div>
     <ul class="sum">
@@ -310,7 +319,7 @@ function render(dir){
       <span class="mono hint" style="text-align:left">Prototyp: keine echte Zahlung, nichts wird gespeichert</span></div>
   </div></div>${foot('Für CHF 5.– bestellen →')}`;
  } else {
-  h=`${top(8)}<div class="body co"><div class="pad co-in">
+  h=`${top(9)}<div class="body co"><div class="pad co-in">
     <h2>Bestellt!</h2>
     <p class="lead">Eure Sticker kommen vor eurem nächsten Weinabend. Teilt das Etikett schon jetzt mit allen vom Abend.</p>
     <div class="squares" id="squares">
@@ -325,7 +334,7 @@ function render(dir){
  const anim=S.step!==LASTSTEP; LASTSTEP=S.step;
  app.innerHTML=`<section class="screen ${anim?'anim':''} ${dir==='back'?'back-anim':''}">${h}</section>`;
  place();
- if(S.step>=5) drawSquares();
+ stopPreview(); if(S.step===5) startPreview(); if(S.step>=6) drawSquares();
  const inp=document.getElementById('inp'); if(inp){setTimeout(()=>{try{inp.focus()}catch(e){}},300); inp.addEventListener('input',()=>{const c=SHEETS[S.sheet]; if(c&&S.sheet!=='person') document.getElementById('cnt').textContent=inp.value.length+' / '+c.max;});}
  const file=document.getElementById('file'); if(file) file.addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{S.photo=r.result; S.photoReal=true; render();}; r.readAsDataURL(f);});
  const sf=document.getElementById('sf'); if(sf) sf.addEventListener('submit',e=>{e.preventDefault(); const v=document.getElementById('inp').value.trim();
@@ -393,6 +402,41 @@ async function shareAll(){
  say('Teilen geht hier nicht direkt: Bild gedrückt halten → «Teilen» oder speichern.');
 }
 
+
+/* ---------- Vorschau: Etikett zylindrisch um die echte Flasche gewickelt ---------- */
+let PV=null;
+function stopPreview(){ if(PV){cancelAnimationFrame(PV.raf); PV.alive=false; PV=null;} }
+async function startPreview(){
+ const box=document.getElementById('pv'), img=box&&box.querySelector('.pvb'), cv=document.getElementById('pvc'); if(!box) return;
+ const me={alive:true,raf:0,rot:0,drag:false,last:0,idle:0}; PV=me;
+ await fontsReady(); const [f,b]=await Promise.all([squareFront(),squareBack()]); if(!me.alive) return;
+ if(!img.complete) await new Promise(r=>img.onload=r);
+ const w=WINES[S.wine], bh=box.clientHeight*0.96, bw=bh/w.ar, bx=(box.clientWidth-bw)/2, by=box.clientHeight*0.02;
+ Object.assign(img.style,{width:bw+'px',height:bh+'px',left:bx+'px',top:by+'px'});
+ const LW=w.lw*bw, LH=w.lh*bh, dpr=Math.min(2,window.devicePixelRatio||1);
+ Object.assign(cv.style,{width:LW+'px',height:LH+'px',left:(bx+w.lx*bw)+'px',top:(by+w.ly*bh)+'px'});
+ cv.width=Math.round(LW*dpr); cv.height=Math.round(LH*dpr);
+ // Textur: ganzer Umfang, Front vorne, Back hinten
+ const r=cv.width/2, panel=Math.round(Math.PI*r), H=cv.height, tex=document.createElement('canvas'); tex.width=panel*2; tex.height=H;
+ const t=tex.getContext('2d'); t.fillStyle='#fff'; t.fillRect(0,0,tex.width,H);
+ const side=Math.min(panel,H); [f,b].forEach((c,i)=>t.drawImage(c,i*panel+(panel-side)/2,(H-side)/2,side,side));
+ t.fillStyle='#FF7276'; t.fillRect(panel-1,H*.1,2,H*.8); t.fillRect(tex.width-1,H*.1,2,H*.8);
+ const g=cv.getContext('2d'); const shade=g.createLinearGradient(0,0,cv.width,0);
+ shade.addColorStop(0,'rgba(0,0,0,.32)');shade.addColorStop(.16,'rgba(0,0,0,.06)');shade.addColorStop(.36,'rgba(255,255,255,.18)');shade.addColorStop(.5,'rgba(255,255,255,0)');shade.addColorStop(.82,'rgba(0,0,0,.08)');shade.addColorStop(1,'rgba(0,0,0,.36)');
+ const W=tex.width;
+ const draw=()=>{ if(!me.alive) return;
+  if(!me.drag && performance.now()-me.idle>1800) me.rot+=0.0016;
+  g.clearRect(0,0,cv.width,H);
+  for(let col=0;col<cv.width;col++){const x=(col+.5)/cv.width*2-1, th=Math.asin(Math.max(-1,Math.min(1,x)));
+   let u=((th/(2*Math.PI)+me.rot)%1+1)%1*W + panel/2; u%=W; g.drawImage(tex,u|0,0,1,H,col,0,1,H);}
+  g.fillStyle=shade; g.fillRect(0,0,cv.width,H);
+  me.raf=requestAnimationFrame(draw); };
+ draw();
+ box.onpointerdown=e=>{me.drag=true;me.last=e.clientX;box.setPointerCapture(e.pointerId);};
+ box.onpointermove=e=>{ if(!me.drag) return; const dx=e.clientX-me.last; me.last=e.clientX; me.rot-=dx/(2*Math.PI*(LW/2)); };
+ box.onpointerup=box.onpointercancel=()=>{me.drag=false; me.idle=performance.now();};
+}
+
 function place(){
  const w=WINES[S.wine];
  const z=app.querySelector('.zoom'); if(z){const sw=z.clientWidth, sh=z.clientHeight; const LW=Math.min(380,sw-32); const W=LW/w.lw, H=W*w.ar; const LH=w.lh*H;
@@ -406,7 +450,7 @@ app.addEventListener('click',e=>{
  const act=e.target.closest('[data-act]'); if(act){const a=act.dataset.act; if(a==='share') shareAll(); else if(a==='save') saveAll(); else if(a==='restart'){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false,sheet:null}); render();} return;}
  const t=e.target.closest('[data-go],[data-wine],[data-f],[data-side],[data-close],[data-pic],[data-rm],[data-flip]'); if(!t) return;
  if(t.dataset.rm!==undefined){e.stopPropagation(); S.names.splice(+t.dataset.rm,1); render(); return;}
- if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===6){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
+ if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===7){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
  if(t.dataset.go==='back'){ if(S.step===4){S.step=3;S.side='front';} else S.step=Math.max(1,S.step-1); S.sheet=null; render('back'); return;}
  if(t.dataset.wine!==undefined){S.wine=+t.dataset.wine; document.querySelectorAll('.card').forEach((c,i)=>{c.classList.toggle('sel',i===S.wine); const sub=c.querySelector('.sub'); if(sub) sub.textContent=i===S.wine?'✓ Ausgewählt':WINES[i].s;}); buzz(10); return;}
  if(t.dataset.side){S.side=t.dataset.side; S.step=t.dataset.side==='front'?3:4; S.sheet=null; render(); return;}
