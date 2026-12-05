@@ -130,6 +130,7 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .chips{display:flex;flex-wrap:wrap;gap:2.6cqw}
 .chip{display:inline-flex;align-items:center;gap:2.4cqw;min-height:12.5cqw;padding:2.4cqw 3.6cqw;border:1px solid var(--line);font-weight:500;font-size:6.2cqw;line-height:1}
 .chip .x{color:var(--grey);font-size:6cqw;cursor:pointer;padding:0 1cqw}
+.chip.empty{flex:1 1 100%;border:1px dashed var(--ink);color:var(--grey);font-weight:400;cursor:pointer}
 .chip.add{border:1.5px dashed var(--ink);font-family:var(--mono);font-size:4cqw;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:2.4cqw 4cqw}
 .names{font-weight:500;font-size:7.4cqw;line-height:1.2}
 .tfield{display:grid;gap:2cqw;padding:3.4cqw 3.6cqw;border:1px dashed var(--ink);text-align:left;width:100%}
@@ -158,9 +159,18 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
 .upload span{position:relative;font-size:12px}
 
+/* 08 Bestelloptionen */
+.opts{display:grid;gap:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:10px 16px;background:var(--card);text-align:left;transition:background .2s,color .2s,transform .2s var(--ease)}
+.opt:active{transform:scale(.98)}
+.opt .t{display:grid;gap:2px}
+.opt b{font-weight:500;font-size:17px}
+.opt small{font-size:13px;color:var(--grey)}
+.opt.sel{background:var(--coral);color:var(--white)}
+.opt.sel small{color:var(--white)}
+.body.scroll{overflow-y:auto}
+
 /* 07 */
-.thumbs2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.thumbs2 img{width:100%;aspect-ratio:1;background:var(--card);display:block;box-shadow:0 6px 18px rgba(33,14,13,.1)}
 .sum{list-style:none;border-top:1px solid var(--ink)}
 .sum li{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
 .sum li span:last-child{color:var(--grey)}
@@ -216,7 +226,7 @@ const WINES=[
  {k:'Rosé',s:'Fruchtig & leicht',img:'img/rose.png',ar:4.403,lx:.006,ly:.645,lw:.983,lh:.282},
  {k:'Riesling',s:'Klar & mineralisch',img:'img/grau.png',ar:4.425,lx:.014,ly:.635,lw:.959,lh:.279}
 ];
-const S={step:1,wine:0,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',sheet:null,flipped:false};
+const S={step:1,wine:0,photo:null,photoReal:false,name:'',hl:'',names:[],text:'',side:'front',sheet:null,flipped:false,order:'bottle'};
 
 /* Zeichnungen statt Fotos: Tinte auf transparent, landen per Multiplizieren auf Koralle */
 function drawing(kind){
@@ -257,7 +267,7 @@ function frontHTML(active){
 }
 function backHTML(edit){
  const names = edit
-  ? `<div class="chips">${S.names.map((n,i)=>`<span class="chip">${esc(n)}<span class="x" data-rm="${i}" role="button" aria-label="${esc(n)} entfernen">×</span></span>`).join('')}<span class="chip add" data-f="person" role="button">+ Name</span></div>`
+  ? `<div class="chips">${S.names.length?'':'<span class="chip empty" data-f="person" role="button">Name eingeben</span>'}${S.names.map((n,i)=>`<span class="chip">${esc(n)}<span class="x" data-rm="${i}" role="button" aria-label="${esc(n)} entfernen">×</span></span>`).join('')}<span class="chip add" data-f="person" role="button">+ Name</span></div>`
   : `<div class="names">${S.names.map(esc).join(' · ')||'—'}</div>`;
  const t = S.text?`<div class="tfield ${edit?'':'done'}" data-f="text"><span class="k">Euer Text</span><span class="v">${esc(S.text)}</span></div>`
   : (edit?`<div class="tfield" data-f="text"><span class="k">Euer Text</span><span class="v ph">Schreibt, was ihr wollt – ein Zitat, ein Insider, ein Gruss …</span></div>`:'');
@@ -270,6 +280,13 @@ const top=(n)=>`<div class="top"><button class="back mono" data-go="back">← Zu
 const tabs=()=>`<div class="tabs"><button class="mono ${S.side==='front'?'on':''}" data-side="front">Front</button><button class="mono ${S.side==='back'?'on':''}" data-side="back">Back</button></div>`;
 const foot=(label,info,dis)=>`<div class="foot">${info?`<span class="mono">${info}</span>`:''}<button class="btn" data-go="next" ${dis?'disabled':''}>${label}</button></div>`;
 
+const ORDER={
+ sticker:{t:'Nur Sticker',s:'Front + Back, selber kleben',p:5,line:'3 Sticker · Front + Back',done:'Eure Sticker kommen'},
+ bottle:{t:'1 Flasche',s:'Fertig etikettiert',p:19,line:'1 Flasche · mit eurer Etikette',done:'Eure Flasche kommt'},
+ box:{t:'Karton · 6 Flaschen',s:'Für die ganze Runde',p:99,line:'6 Flaschen · mit eurer Etikette',done:'Euer Karton kommt'}
+};
+const chf=p=>'CHF '+p+'.–';
+const optSub=k=>(S.order===k?'✓ ':'')+ORDER[k].s;
 const SHEETS={
  name:{t:'Name eures Weins',max:24,key:'name',ph:'Cuvée Korkenzieher'},
  hl:{t:'Highlight des Abends',max:28,key:'hl',ph:'Schuh als Öffner'},
@@ -306,22 +323,23 @@ function render(dir){
   h=`${top(7)}<div class="body pvbody"><div class="pad pvhead"><h2>Eure Flasche.</h2><p class="mono hint" style="text-align:left">Mit dem Finger drehen</p></div>
     <div class="pv" id="pv"><img class="pvb" src="${WINES[S.wine].img}" alt="Eure Flasche" draggable="false"><canvas id="pvc" aria-label="Etikett rundherum"></canvas></div></div>${foot('Weiter zur Bestellung →')}`;
  } else if(n===6){
-  h=`${top(8)}<div class="body"><div class="pad co-in">
+  const o=ORDER[S.order];
+  h=`${top(8)}<div class="body scroll"><div class="pad co-in">
     <h2>Bestellen</h2>
-    <div class="thumbs2"><img id="sqF" alt="Front"><img id="sqB" alt="Back"></div>
+    <div class="opts" role="radiogroup" aria-label="Wie wollt ihr eure Etikette?">${Object.keys(ORDER).map(k=>`<button class="opt ${S.order===k?'sel':''}" data-order="${k}" role="radio" aria-checked="${S.order===k}"><span class="t"><b>${ORDER[k].t}</b><small>${optSub(k)}</small></span><span class="mono">${chf(ORDER[k].p)}</span></button>`).join('')}</div>
     <ul class="sum">
-      <li><span>3 Sticker · Front + Back</span><span>CHF 5.–</span></li>
+      <li><span id="oLine">${o.line}</span><span id="oPrice">${chf(o.p)}</span></li>
       <li><span>Versand</span><span>inklusive</span></li>
-      <li class="tot"><span>Total</span><span>CHF 5.–</span></li>
+      <li class="tot"><span>Total</span><span id="oTot">${chf(o.p)}</span></li>
     </ul>
     <div class="ship"><label class="mono" for="shipName">Lieferung an</label>
       <input id="shipName" placeholder="Name" autocomplete="off"><input id="shipAdr" placeholder="Strasse, PLZ Ort" autocomplete="off">
       <span class="mono hint" style="text-align:left">Prototyp: keine echte Zahlung, nichts wird gespeichert</span></div>
-  </div></div>${foot('Für CHF 5.– bestellen →')}`;
+  </div></div>${foot('Für '+chf(o.p)+' bestellen →')}`;
  } else {
   h=`${top(9)}<div class="body co"><div class="pad co-in">
     <h2>Bestellt!</h2>
-    <p class="lead">Eure Sticker kommen vor eurem nächsten Weinabend. Teilt das Etikett schon jetzt mit allen vom Abend.</p>
+    <p class="lead">${ORDER[S.order].done} vor eurem nächsten Weinabend. Teilt das Etikett schon jetzt mit allen vom Abend.</p>
     <div class="squares" id="squares">
       <figure><img id="sqF" alt="Front eurer Etikette"><figcaption class="mono">Front</figcaption></figure>
       <figure><img id="sqB" alt="Back eurer Etikette"><figcaption class="mono">Back</figcaption></figure>
@@ -329,7 +347,7 @@ function render(dir){
     <div class="dots"><i class="on"></i><i></i></div>
     <p class="mono status" id="coStatus" role="status"></p>
   </div></div>
-  <div class="foot"><button class="btn" data-act="share">Teilen · AirDrop, WhatsApp …</button><button class="btn ghost" data-act="save">Auf dem Handy speichern</button><button class="link mono" data-act="restart">Neues Etikett gestalten</button></div>`;
+  <div class="foot"><button class="btn" data-act="share">Teilen · AirDrop, WhatsApp …</button><button class="link mono" data-act="restart">Neues Etikett gestalten</button></div>`;
  }
  const anim=S.step!==LASTSTEP; LASTSTEP=S.step;
  app.innerHTML=`<section class="screen ${anim?'anim':''} ${dir==='back'?'back-anim':''}">${h}</section>`;
@@ -447,10 +465,14 @@ function place(){
 }
 addEventListener('resize',place);
 app.addEventListener('click',e=>{
- const act=e.target.closest('[data-act]'); if(act){const a=act.dataset.act; if(a==='share') shareAll(); else if(a==='save') saveAll(); else if(a==='restart'){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false,sheet:null}); render();} return;}
+ const act=e.target.closest('[data-act]'); if(act){const a=act.dataset.act; if(a==='share') shareAll(); else if(a==='save') saveAll(); else if(a==='restart'){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:[],text:'',side:'front',flipped:false,sheet:null,order:'bottle'}); render();} return;}
+ const op=e.target.closest('[data-order]'); if(op){S.order=op.dataset.order; const o=ORDER[S.order];
+  document.querySelectorAll('.opt').forEach(b=>{const on=b.dataset.order===S.order; b.classList.toggle('sel',on); b.setAttribute('aria-checked',on); b.querySelector('small').textContent=optSub(b.dataset.order);});
+  document.getElementById('oLine').textContent=o.line; document.getElementById('oPrice').textContent=chf(o.p); document.getElementById('oTot').textContent=chf(o.p);
+  const nb=document.querySelector('.foot .btn'); if(nb) nb.textContent='Für '+chf(o.p)+' bestellen →'; buzz(10); return;}
  const t=e.target.closest('[data-go],[data-wine],[data-f],[data-side],[data-close],[data-pic],[data-rm],[data-flip]'); if(!t) return;
  if(t.dataset.rm!==undefined){e.stopPropagation(); S.names.splice(+t.dataset.rm,1); render(); return;}
- if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===7){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:['Sarah','Phil'],text:'',side:'front',flipped:false});} else S.step++; S.sheet=null; buzz(15); render(); return;}
+ if(t.dataset.go==='next'){ if(S.step===3){S.step=4;S.side='back';} else if(S.step===7){Object.assign(S,{step:1,photo:null,photoReal:false,name:'',hl:'',names:[],text:'',side:'front',flipped:false,order:'bottle'});} else S.step++; S.sheet=null; buzz(15); render(); return;}
  if(t.dataset.go==='back'){ if(S.step===4){S.step=3;S.side='front';} else S.step=Math.max(1,S.step-1); S.sheet=null; render('back'); return;}
  if(t.dataset.wine!==undefined){S.wine=+t.dataset.wine; document.querySelectorAll('.card').forEach((c,i)=>{c.classList.toggle('sel',i===S.wine); const sub=c.querySelector('.sub'); if(sub) sub.textContent=i===S.wine?'✓ Ausgewählt':WINES[i].s;}); buzz(10); return;}
  if(t.dataset.side){S.side=t.dataset.side; S.step=t.dataset.side==='front'?3:4; S.sheet=null; render(); return;}
