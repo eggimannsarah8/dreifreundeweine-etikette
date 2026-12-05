@@ -168,7 +168,8 @@ h2{font-weight:500;font-size:30px;line-height:1.02;letter-spacing:-.03em}
 .opt small{font-size:13px;color:var(--grey)}
 .opt.sel{background:var(--coral);color:var(--white)}
 .opt.sel small{color:var(--white)}
-.body.scroll{overflow-y:auto}
+.body.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (max-height:760px){.card .pic{height:min(150px,15vh)}.card .pic img{height:calc(min(150px,15vh) - 8px)}.grid{margin-top:14px}}
 
 /* 07 */
 .sum{list-style:none;border-top:1px solid var(--ink)}
@@ -313,7 +314,7 @@ function render(dir){
    <div class="txt"><h1>Dein Abend.<br>Deine Etikette.</h1><p class="lead">Gestaltet jetzt die Etikette von eurem Abend.</p></div></div>`;
   h=`<div class="body">${h}</div>${foot('Dein Etikett gestalten →')}`;
  } else if(n===2){
-  h=`${top(2)}<div class="body"><div class="pad"><h2>Welche Flasche gestaltet ihr?</h2><div class="grid">${WINES.map((w,i)=>`<button class="card ${S.wine===i?'sel':''}" data-wine="${i}"><div class="pic">${bottleIMG(w)}</div><span class="mono">${w.k}</span><span class="sub">${S.wine===i?'✓ Ausgewählt':w.s}</span></button>`).join('')}</div></div></div>${foot('Weiter →')}`;
+  h=`${top(2)}<div class="body scroll"><div class="pad"><h2>Welche Flasche gestaltet ihr?</h2><div class="grid">${WINES.map((w,i)=>`<button class="card ${S.wine===i?'sel':''}" data-wine="${i}"><div class="pic">${bottleIMG(w)}</div><span class="mono">${w.k}</span><span class="sub">${S.wine===i?'✓ Ausgewählt':w.s}</span></button>`).join('')}</div></div></div>${foot('Weiter →')}`;
  } else if(n===3){
   const active=['name','hl'].includes(S.sheet)?S.sheet:null;
   h=`${top(S.sheet?4:3)}${tabs()}<div class="body edit"><div class="stage zoom"><div class="bottle">${bottleIMG(WINES[S.wine])}</div><div class="slot">${frontHTML(active)}</div></div></div>${foot('Weiter zu Back →')}${sheetHTML()}`;
